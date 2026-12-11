@@ -1,0 +1,1358 @@
+{
+  "name": "Sr AA - Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b287f228-eb6e-484b-8893-4c243ac005e3",
+              "name": "mensagem",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        160
+      ],
+      "id": "4b7d855b-c613-4520-b3d8-3137285dc838",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d52083d9-1992-452d-ad73-d3e6c97f43f0",
+              "name": "mensagem",
+              "value": "={{ $json.content.parts[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1008,
+        320
+      ],
+      "id": "7274c9ff-1f2f-4e9e-8082-ac7935d9d2be",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.1-flash-lite",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.1 Flash Lite"
+        },
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        816,
+        320
+      ],
+      "id": "b5cdf1d9-96f7-4608-96fa-09a969a2c7a2",
+      "name": "Transcribe a recording",
+      "retryOnFail": true,
+      "waitBetweenTries": 1500,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "M2T4PeweAimNqk5O",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.media_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        592,
+        320
+      ],
+      "id": "d9fad0be-6f91-43ff-832a-466517e3830b",
+      "name": "Get a file",
+      "webhookId": "23124688-8896-4dbf-a54a-7bf65f6906e2",
+      "credentials": {
+        "telegramApi": {
+          "id": "IUEL62aapQ6oE0ul",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        368
+      ],
+      "id": "403d8e01-c3f0-4810-a0dd-cea7be0ae969",
+      "name": "Wait",
+      "webhookId": "92bab732-adc5-4125-a828-d5b3328a2b93"
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "={{ $('Normalizar Entrada').item.json.channel }}:{{ $('Normalizar Entrada').item.json.session_id }}-buffer-mensagem",
+        "messageData": "={{ $json.mensagem }}",
+        "tail": true
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        160
+      ],
+      "id": "e3e92713-13bf-4621-8972-327e302a9334",
+      "name": "Lista",
+      "credentials": {
+        "redis": {
+          "id": "lUAUrm86v2hJouTZ",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "mensagem",
+        "key": "={{ $('Normalizar Entrada').item.json.channel }}:{{ $('Normalizar Entrada').item.json.session_id }}-buffer-mensagem",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1232,
+        512
+      ],
+      "id": "262067e8-0064-46eb-863e-74ad3c842cd3",
+      "name": "Busca Lista",
+      "credentials": {
+        "redis": {
+          "id": "lUAUrm86v2hJouTZ",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "mensagem",
+        "key": "={{ $('Normalizar Entrada').item.json.channel }}:{{ $('Normalizar Entrada').item.json.session_id }}-buffer-mensagem",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1456,
+        224
+      ],
+      "id": "8c3c6220-f6cb-424d-b095-d9a98574972c",
+      "name": "Lista Atualizada",
+      "credentials": {
+        "redis": {
+          "id": "lUAUrm86v2hJouTZ",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "={{ $('Normalizar Entrada').item.json.channel }}:{{ $('Normalizar Entrada').item.json.session_id }}-buffer-mensagem"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1776,
+        352
+      ],
+      "id": "79685a95-d5f3-41e6-a5c5-baaa4b69eb79",
+      "name": "Deletar Lista",
+      "credentials": {
+        "redis": {
+          "id": "lUAUrm86v2hJouTZ",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Normalizar Entrada').item.json.channel }}:{{ $('Normalizar Entrada').item.json.session_id }}-buffer-mensagem",
+        "sessionTTL": 7200,
+        "contextWindowLength": 100
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "typeVersion": 1.6,
+      "position": [
+        2256,
+        528
+      ],
+      "id": "14788160-b9e5-41fc-aa6e-fd9a47ec63d5",
+      "name": "Redis Memory",
+      "credentials": {
+        "redis": {
+          "id": "lUAUrm86v2hJouTZ",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.mensagem }}",
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "=Insira aqui o System Prompt do seu Agente de IA (persona, diretrizes de atendimento e regras de acionamento das tools BUSCAR, CRIAR e ATUALIZAR)."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2160,
+        352
+      ],
+      "id": "099c820a-5583-4cd2-82e4-935ae7b8ba39",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e7faf7fc-06b1-4cb8-8747-5dcac6ae098c",
+              "leftValue": "={{ $('Busca Lista').item.json.mensagem }}",
+              "rightValue": "={{ $json.mensagem.length }}",
+              "operator": {
+                "type": "array",
+                "operation": "lengthEquals",
+                "rightType": "number"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1568,
+        368
+      ],
+      "id": "ba1e2543-76fa-4c8b-8a9b-cbb03ef88cbf",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c8e87e01-08d4-4bfe-b74d-61a57aadbff9",
+              "name": "mensagem",
+              "value": "={{ $json.mensagem.join(\"\\n\") }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1952,
+        352
+      ],
+      "id": "ec70425d-2860-4123-ac14-239b569685a0",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sr-aa",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        288
+      ],
+      "id": "5ba51513-243a-4025-a6e6-23b929879b76",
+      "name": "Webhook1",
+      "webhookId": "41db95a2-886c-48dc-be5d-a63a2a4974d9"
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\n\nfor (const item of $input.all()) {\n  const data = item.json;\n  const body = data.body || data;\n\n  // 1. WHATSAPP (Meta Cloud API)\n  if (body.object === 'whatsapp_business_account') {\n    const value = body.entry?.[0]?.changes?.[0]?.value;\n    const msg = value?.messages?.[0];\n\n    // Ignora webhooks de status (sent, delivered, read)\n    if (!msg) continue;\n\n    const isAudio = msg.type === 'audio';\n\n    results.push({\n      json: {\n        channel: 'whatsapp',\n        session_id: String(msg.from),\n        user_name: value?.contacts?.[0]?.profile?.name || 'Cliente',\n        message_type: isAudio ? 'audio' : (msg.type === 'text' ? 'text' : 'other'),\n        text: msg.text?.body || '',\n        media_id: isAudio ? (msg.audio?.id || null) : null\n      }\n    });\n    continue;\n  }\n\n  // 2. TELEGRAM (Telegram Trigger)\n  const tgMsg = data.message || data.edited_message;\n  if (tgMsg) {\n    const isAudio = Boolean(tgMsg.voice || tgMsg.audio);\n\n    results.push({\n      json: {\n        channel: 'telegram',\n        session_id: String(tgMsg.chat.id),\n        user_name: tgMsg.from?.first_name || 'Cliente',\n        message_type: isAudio ? 'audio' : (tgMsg.text ? 'text' : 'other'),\n        text: tgMsg.text || '',\n        media_id: isAudio ? (tgMsg.voice?.file_id || tgMsg.audio?.file_id || null) : null\n      }\n    });\n  }\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        288
+      ],
+      "id": "b0de933e-9552-4b9f-bead-eda28320b18a",
+      "name": "Normalizar Entrada"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4d8cd8c0-56ff-45c0-885d-9ab4310c9f97",
+              "leftValue": "={{ $json.message_type }}",
+              "rightValue": "text",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        368,
+        288
+      ],
+      "id": "cfe160f5-5c36-4f6f-aada-cb0b6bf0ecbc",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.channel }}_{{ $json.message_type }}",
+                    "rightValue": "telegram_audio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "a5956419-025c-479d-99f9-953dada00585"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio Telegram"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "43262577-ba9c-43b4-bd68-10c17c787198",
+                    "leftValue": "={{ $json.channel }}_{{ $json.message_type }}",
+                    "rightValue": "whatsapp_audio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio Whatsapp"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        480,
+        464
+      ],
+      "id": "ffc1b3e4-cd26-484b-9158-1843d3355693",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $json.media_id }}"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        592,
+        608
+      ],
+      "id": "aecb1c57-49b0-40b8-8a76-6dc8163edcb3",
+      "name": "Download media",
+      "webhookId": "51d57db7-308b-419c-8ae5-9b985da5e0da",
+      "retryOnFail": true,
+      "waitBetweenTries": 1500,
+      "credentials": {
+        "whatsAppApi": {
+          "id": "ZFvWF3vqVbVj8PnV",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        704,
+        464
+      ],
+      "id": "8de8b482-d086-46ea-b04c-a1a83085fc95",
+      "name": "HTTP Request",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "ZFvWF3vqVbVj8PnV",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        112,
+        96
+      ],
+      "id": "2330f42a-6df1-4058-996f-4db0fd1fe80c",
+      "name": "Telegram Trigger",
+      "webhookId": "5e4cc332-e016-487e-a983-07363dfe11d8",
+      "credentials": {
+        "telegramApi": {
+          "id": "IUEL62aapQ6oE0ul",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1xDeu6BHJajtt83sxZBQlrWi-1jXjaminiYj17XeQmiA",
+          "mode": "list",
+          "cachedResultName": "Planilha Mestra AIDigital",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xDeu6BHJajtt83sxZBQlrWi-1jXjaminiYj17XeQmiA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1487169842,
+          "mode": "list",
+          "cachedResultName": "Site",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xDeu6BHJajtt83sxZBQlrWi-1jXjaminiYj17XeQmiA/edit#gid=1487169842"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Email",
+              "lookupValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('values0_Value', `Através do email fornecido pelo cliente.`, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        2400,
+        464
+      ],
+      "id": "51bc33e8-5f56-4055-ad9c-674c6d3acdca",
+      "name": "BUSCAR",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "AaZIrJikuSng8dvN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1xDeu6BHJajtt83sxZBQlrWi-1jXjaminiYj17XeQmiA",
+          "mode": "list",
+          "cachedResultName": "Planilha Mestra AIDigital",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xDeu6BHJajtt83sxZBQlrWi-1jXjaminiYj17XeQmiA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1487169842,
+          "mode": "list",
+          "cachedResultName": "Site",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xDeu6BHJajtt83sxZBQlrWi-1jXjaminiYj17XeQmiA/edit#gid=1487169842"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nome": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Nome', `Nome fornecido pelo lead na conversa`, 'string') }}",
+            "Email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email', `Email fornecido pelo lead na conversa`, 'string') }}",
+            "Telefone": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Telefone', `Telefone fornecido pelo lead na conversa`, 'string') }}",
+            "Assunto": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Assunto', `Assunto fornecido pelo lead na conversa`, 'string') }}",
+            "Data": "={{ $now.setLocale(\"pt-BR\").format(\"DDDD - HH 'horas e' mm 'minutos'\") }}",
+            "Temperatura": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Temperatura', `Informado pelo Sr AA`, 'string') }}",
+            "Satisfação": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Satisfa__o', `Informado pelo Sr AA`, 'string') }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Telefone",
+              "displayName": "Telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Assunto",
+              "displayName": "Assunto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Data",
+              "displayName": "Data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Temperatura",
+              "displayName": "Temperatura",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Satisfação",
+              "displayName": "Satisfação",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        2624,
+        464
+      ],
+      "id": "4a4e79a5-e940-4184-82f5-86ec23dd88e2",
+      "name": "ATUALIZAR",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "AaZIrJikuSng8dvN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Normalizar Entrada').item.json.channel }}",
+                    "rightValue": "telegram",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "5d0c5dec-54b1-4124-a151-a47d2ec10b74"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "c8a5af2f-38d6-4c4b-b35a-63de55b1342f",
+                    "leftValue": "={{ $('Normalizar Entrada').item.json.channel }}",
+                    "rightValue": "whatsapp",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        2736,
+        160
+      ],
+      "id": "7dcdf4f4-2bfb-4475-88c2-418eb66cae9c",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1xDeu6BHJajtt83sxZBQlrWi-1jXjaminiYj17XeQmiA",
+          "mode": "list",
+          "cachedResultName": "Planilha Mestra AIDigital",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xDeu6BHJajtt83sxZBQlrWi-1jXjaminiYj17XeQmiA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1487169842,
+          "mode": "list",
+          "cachedResultName": "Site",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xDeu6BHJajtt83sxZBQlrWi-1jXjaminiYj17XeQmiA/edit#gid=1487169842"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nome": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Nome', `Nome fornecido pelo lead na conversa`, 'string') }}",
+            "Email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email', `Email fornecido pelo lead na conversa`, 'string') }}",
+            "Telefone": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Telefone', `Telefone fornecido pelo lead na conversa`, 'string') }}",
+            "Assunto": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Assunto', `Assunto fornecido pelo lead na conversa`, 'string') }}",
+            "Data": "={{ $now.setLocale(\"pt-BR\").format(\"DDDD - HH 'horas e' mm 'minutos'\") }}",
+            "Temperatura": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Temperatura', `Informado pelo Sr AA`, 'string') }}",
+            "Satisfação": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Satisfa__o', `Informado pelo Sr AA`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Telefone",
+              "displayName": "Telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Assunto",
+              "displayName": "Assunto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Data",
+              "displayName": "Data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Temperatura",
+              "displayName": "Temperatura",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Satisfação",
+              "displayName": "Satisfação",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        2512,
+        464
+      ],
+      "id": "bcfd13a5-1239-40da-8b63-05dee3d4bd09",
+      "name": "CRIAR",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "AaZIrJikuSng8dvN",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const entrada = $('Normalizar Entrada').first().json;\nconst respostaBruta = $input.first().json.output || '';\n\n// Divide em parágrafos sempre que houver duas ou mais quebras de linha (com ou sem espaço entre elas)\nconst blocos = respostaBruta\n  .split(/\\n\\s*\\n+/)\n  .map(trecho => trecho.trim())\n  .filter(trecho => trecho.length > 0);\n\nreturn blocos.map(texto => ({\n  json: {\n    channel: entrada.channel,\n    session_id: entrada.session_id,\n    mensagem_telegram: texto,\n    mensagem_whatsapp: texto.replace(/\\*\\*/g, '*')\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        160
+      ],
+      "id": "841f87a9-a1f5-4da9-95e1-de7764c66ae9",
+      "name": "Dividir Texto"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $('Webhook1').item.json.body.entry[0].changes[0].value.metadata.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $json.session_id }}",
+        "textBody": "={{ $json.mensagem_whatsapp }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        2848,
+        352
+      ],
+      "id": "c9bccda8-eda9-4fe9-bc20-29d3f1022af2",
+      "name": "Saida Whatsapp",
+      "webhookId": "d368d99b-0e90-4463-9f81-f2954aaf30bf",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "ZFvWF3vqVbVj8PnV",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.session_id }}",
+        "text": "={{ $json.mensagem_telegram }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2848,
+        0
+      ],
+      "id": "41e82fee-67f3-436f-a659-48a1d56ce614",
+      "name": "Saida Telegram",
+      "webhookId": "dde23c71-fd3f-48bd-96f8-34e86f925d8c",
+      "retryOnFail": true,
+      "waitBetweenTries": 1500,
+      "maxTries": 3,
+      "credentials": {
+        "telegramApi": {
+          "id": "IUEL62aapQ6oE0ul",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.8
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        2160,
+        688
+      ],
+      "id": "0e931666-73e6-4a56-b2bd-ca4b8ab6d381",
+      "name": "Chat Model One",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "M2T4PeweAimNqk5O",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "temperature": 0.8
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        2224,
+        864
+      ],
+      "id": "32454190-bbd4-4bce-bb8b-fd283ab9a466",
+      "name": "Chat Model Two",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "M2T4PeweAimNqk5O",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2560,
+        160
+      ],
+      "id": "8ad07847-a133-42b8-a251-4dc0e898dba9",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        2960,
+        176
+      ],
+      "id": "a4973f2e-5ad2-4c08-889a-22f1b33b3257",
+      "name": "Wait2",
+      "webhookId": "e24fb890-c45e-411e-89b9-7e204833fb6c"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Lista",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Lista",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Lista Atualizada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lista": {
+      "main": [
+        [
+          {
+            "node": "Busca Lista",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busca Lista": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lista Atualizada": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deletar Lista": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Deletar Lista",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Normalizar Entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar Entrada": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download media",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download media": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalizar Entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BUSCAR": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ATUALIZAR": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Dividir Texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Saida Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Saida Whatsapp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRIAR": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dividir Texto": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Model One": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Model Two": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Saida Telegram": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Saida Whatsapp": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "89e03b00-0fd4-40d8-8010-ec91c3bcdec9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f835b32621a8e6302972f10e7867d73e6b74bfca33950348f7b6ae17306cf0c1"
+  },
+  "nodeGroups": [],
+  "id": "A5nJrlDfWLosu73H",
+  "tags": []
+}
